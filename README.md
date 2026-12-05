@@ -24,7 +24,18 @@ The date it sums up is printed on the page itself, so the judge can tell which d
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
 ```
 
-The program also prints the gate's picture limits to stderr when the image is past them (over 1 MiB, or over 1024×1024 pixels), so a local run shows a refusal before you submit. The output file is left world-readable (mode 0644).
+The program checks the picture against the gate before it copies: if the
+image breaks a limit (over 1 MiB, or over 1024×1024 pixels) it prints the
+reasons to stderr and exits 1 without writing anything, so a refused image
+never lands in /output pretending it succeeded. A run that copies prints a
+one-line summary (bytes and SHA-256) to stderr. `python3 main.py
+--verify-only` runs the same checks and reports, without copying:
+
+```sh
+python3 main.py --verify-only
+```
+
+The output file is left world-readable (mode 0644).
 
 ## Prize
 

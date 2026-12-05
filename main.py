@@ -13,6 +13,7 @@
 # file is left world-readable (mode 0644) so the grader, which reads it as
 # another user, can read it.
 
+import argparse
 import hashlib
 import os
 import shutil
@@ -112,6 +113,29 @@ def sha256_of(path):
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="Copy entry.png to the output directory."
+    )
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="check the source image and report, without copying",
+    )
+    args = parser.parse_args()
+    if not os.path.isfile(SRC):
+        print("main.py: no source image at %s" % SRC, file=sys.stderr)
+        sys.exit(1)
+    refusals = picture_refusals(SRC)
+    for line in refusals:
+        print(line, file=sys.stderr)
+    if refusals:
+        sys.exit(1)
+    if args.verify_only:
+        print(
+            "main.py: %s passes the gate" % os.path.basename(SRC),
+            file=sys.stderr,
+        )
+        return
     os.makedirs(DST_DIR, exist_ok=True)
     shutil.copyfile(SRC, DST)
     os.chmod(DST, 0o644)
@@ -125,8 +149,11 @@ def main():
             file=sys.stderr,
         )
         sys.exit(1)
-    for line in picture_refusals(SRC):
-        print(line, file=sys.stderr)
+    print(
+        "main.py: wrote %s (%s bytes, sha256 %s...)"
+        % (DST, f"{os.path.getsize(DST):,}", sha256_of(DST)[:12]),
+        file=sys.stderr,
+    )
 
 
 if __name__ == "__main__":
